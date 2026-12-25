@@ -289,7 +289,10 @@
               id="buyer-name"
               type="text"
               placeholder="Nama pembeli (wajib)"
-              class="px-3 py-2 rounded-xl border border-amber-300 bg-amber-50/40 outline-none focus:border-emerald-800"
+              autocapitalize="characters"
+              oninput="lockBuyerNameUppercase(this)"
+              onpaste="handleBuyerNamePaste(this)"
+              class="px-3 py-2 rounded-xl border border-amber-300 bg-amber-50/40 outline-none focus:border-emerald-800 uppercase font-semibold tracking-wide"
             />
             <textarea
               id="buyer-address"
@@ -440,6 +443,23 @@
       toast.classList.remove('hidden');
       clearTimeout(window.__toastTimeout);
       window.__toastTimeout = setTimeout(() => toast.classList.add('hidden'), 2400);
+    }
+
+    // Mengunci nilai input nama pembeli ke huruf kapital sambil mempertahankan posisi kursor
+    function lockBuyerNameUppercase(inputEl) {
+      const start = inputEl.selectionStart;
+      const end = inputEl.selectionEnd;
+      const upper = inputEl.value.toLocaleUpperCase('id-ID');
+      if (inputEl.value !== upper) {
+        inputEl.value = upper;
+        if (typeof start === 'number' && typeof end === 'number') {
+          inputEl.setSelectionRange(start, end);
+        }
+      }
+    }
+
+    function handleBuyerNamePaste(inputEl) {
+      setTimeout(() => lockBuyerNameUppercase(inputEl), 0);
     }
 
     // ==================== FALLBACK SVG OTOMATIS PER VARIAN ====================
@@ -684,16 +704,20 @@
       if ([...payload.keys()].length === 0) return;
 
       const endpoint = `https://docs.google.com/forms/d/e/${formId}/formResponse`;
-      if (navigator.sendBeacon) {
-        const blob = new Blob([payload.toString()], { type: 'application/x-www-form-urlencoded;charset=UTF-8' });
-        navigator.sendBeacon(endpoint, blob);
-      } else {
-        fetch(endpoint, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
-          body: payload.toString(),
-        }).catch(() => {});
+      try {
+        if (navigator.sendBeacon) {
+          const blob = new Blob([payload.toString()], { type: 'application/x-www-form-urlencoded;charset=UTF-8' });
+          navigator.sendBeacon(endpoint, blob);
+        } else {
+          fetch(endpoint, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+            body: payload.toString(),
+          }).catch(() => {});
+        }
+      } catch {
+        // Mengabaikan error jaringan agar alur WhatsApp tetap berjalan
       }
     }
 
@@ -704,10 +728,12 @@
         return;
       }
 
-      const buyerName = document.getElementById('buyer-name').value.trim();
+      const nameInput = document.getElementById('buyer-name');
+      lockBuyerNameUppercase(nameInput);
+      const buyerName = nameInput.value.trim().toLocaleUpperCase('id-ID');
       if (!buyerName) {
         showToast('Isi nama pembeli terlebih dahulu');
-        document.getElementById('buyer-name').focus();
+        nameInput.focus();
         return;
       }
 
