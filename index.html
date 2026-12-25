@@ -4,22 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Warung Kue Bu Oci — Katalog Kue Lebaran</title>
+  <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- Google Fonts: Playfair Display & Plus Jakarta Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-
-  <!--
-    Struktur folder repositori GitHub / lokal yang diharapkan:
-    warung-kue-bu-oci/
-    ├── index.html
-    └── assets/
-        └── kue/
-            ├── coklat-dubai.jpg
-            ├── nastar-klasik.jpg
-            └── nastar-keju.jpg
-  -->
 
   <script>
     tailwind.config = {
@@ -146,7 +138,7 @@
           </button>
         </div>
 
-        <!-- Search & Filter Chip (tampil di tab Katalog) -->
+        <!-- Search & 3 Filter Chip (tanpa Foto Aktif) -->
         <div id="catalog-toolbar" class="mt-3 space-y-2">
           <div class="relative">
             <i class="fa-solid fa-magnifying-glass text-amber-200/70 text-xs absolute left-3 top-1/2 -translate-y-1/2"></i>
@@ -168,9 +160,6 @@
             <button data-filter="coklat" onclick="setFilter('coklat')" class="filter-chip px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-950/60 text-amber-100 border border-amber-300/25 whitespace-nowrap">
               Coklat · 130rb/kg
             </button>
-            <button data-filter="tested" onclick="setFilter('tested')" class="filter-chip px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-950/60 text-amber-100 border border-amber-300/25 whitespace-nowrap">
-              Foto Aktif (3)
-            </button>
           </div>
         </div>
       </header>
@@ -179,7 +168,6 @@
       <main class="scroll-area px-3.5 py-3.5 space-y-4">
         <!-- ==================== TAB 1: KATALOG ==================== -->
         <section id="tab-catalog" class="space-y-3">
-          <!-- Banner Info Aturan Order -->
           <div class="rounded-2xl bg-white border border-amber-300/70 p-3 flex items-center justify-between gap-2 shadow-sm">
             <div class="text-[11px] leading-snug">
               <p class="font-extrabold text-emerald-950">Minimal order 0,5 kg · Kelipatan 0,5 kg</p>
@@ -190,7 +178,6 @@
             </span>
           </div>
 
-          <!-- Grid 2 Kolom -->
           <div id="catalog-grid" class="grid grid-cols-2 gap-2.5"></div>
         </section>
 
@@ -231,7 +218,7 @@
               <span>Buka di Google Maps</span>
             </a>
 
-            <!-- Peta Google Maps Responsif dengan Fallback Offline/Diblokir -->
+            <!-- Peta Google Maps Responsif dengan Fallback Offline -->
             <div class="relative w-full h-64 rounded-2xl overflow-hidden border border-amber-300/70 bg-amber-50">
               <iframe
                 id="google-maps-frame"
@@ -301,13 +288,19 @@
             <input
               id="buyer-name"
               type="text"
-              placeholder="Nama pembeli (wajib untuk checkout)"
+              placeholder="Nama pembeli (wajib)"
               class="px-3 py-2 rounded-xl border border-amber-300 bg-amber-50/40 outline-none focus:border-emerald-800"
             />
+            <textarea
+              id="buyer-address"
+              rows="2"
+              placeholder="Alamat pengiriman lengkap (wajib)"
+              class="px-3 py-2 rounded-xl border border-amber-300 bg-amber-50/40 outline-none focus:border-emerald-800 resize-none"
+            ></textarea>
             <input
               id="buyer-note"
               type="text"
-              placeholder="Catatan / alamat singkat (opsional)"
+              placeholder="Catatan tambahan (opsional)"
               class="px-3 py-2 rounded-xl border border-amber-300 bg-amber-50/40 outline-none focus:border-emerald-800"
             />
           </div>
@@ -323,7 +316,7 @@
             class="w-full py-3 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-amber-50 font-extrabold text-xs shadow flex items-center justify-center gap-2 active:scale-[0.99] transition"
           >
             <i class="fa-brands fa-whatsapp text-base text-amber-300"></i>
-            <span>Checkout via WhatsApp</span>
+            <span>Checkout via WhatsApp &amp; Rekap</span>
           </button>
         </div>
       </aside>
@@ -336,8 +329,24 @@
   </div>
 
   <script>
-    // ==================== KONSTANTA & PEMETAAN FOTO LOKAL (assets/kue/) ====================
+    // ==================== KONSTANTA & KONFIGURASI ====================
     const PHOTO_FOLDER = './assets/kue/';
+    const WA_TARGET_NUMBER = '6281221629366';
+
+    // Konfigurasi Google Form yang terhubung ke Google Spreadsheet
+    const GOOGLE_FORM_CONFIG = {
+      formId: '1FAIpQLScRYsBueOho5aIA0GwOq8GqJGWuEwvPcVQyHMCX3fZhJXe2bw',
+      entries: {
+        orderId: 'entry.696233508',
+        date: 'entry.1589289119',
+        buyerName: 'entry.2115551750',
+        buyerAddress: 'entry.1633163462',
+        buyerNote: 'entry.929374843',
+        itemsSummary: 'entry.342726973',
+        totalKg: 'entry.1329357897',
+        subtotal: 'entry.233469921',
+      },
+    };
 
     const PRICE_PER_KG = {
       kue: 120000,
@@ -347,11 +356,10 @@
     const STORAGE_KEYS = {
       cart: 'warung_kue_bu_oci_cart_v1',
       orders: 'warung_kue_bu_oci_orders_v1',
-      wa: 'warung_kue_bu_oci_wa_v1',
     };
 
-    // Pemetaan foto lokal di folder ./assets/kue/ (3 varian aktif, 19 varian siap diisi)
-   const PHOTO_MAP = {
+    // Pemetaan 22 varian (20 foto aktif, 2 varian menunggu file foto)
+    const PHOTO_MAP = {
       'keju-stroberi': `${PHOTO_FOLDER}keju-stroberi.jpg`,
       'nastar-klasik': `${PHOTO_FOLDER}nastar-klasik.jpg`,
       'kue-green-tea': '',
@@ -376,7 +384,6 @@
       'coklat-motif-praline': `${PHOTO_FOLDER}coklat-motif-praline.jpg`,
     };
 
-    // 22 Varian sesuai katalog Warung Kue Bu Oci
     const PRODUCTS = [
       { id: 'keju-stroberi', name: 'Keju stroberi', group: 'kue' },
       { id: 'nastar-klasik', name: 'Nastar klasik', group: 'kue' },
@@ -408,7 +415,6 @@
       search: '',
       cart: loadJson(STORAGE_KEYS.cart, []),
       orders: loadJson(STORAGE_KEYS.orders, []),
-      waNumber: localStorage.getItem(STORAGE_KEYS.wa) || '6281234567890',
     };
 
     function loadJson(key, fallback) {
@@ -433,10 +439,10 @@
       document.getElementById('toast-msg').textContent = message;
       toast.classList.remove('hidden');
       clearTimeout(window.__toastTimeout);
-      window.__toastTimeout = setTimeout(() => toast.classList.add('hidden'), 2200);
+      window.__toastTimeout = setTimeout(() => toast.classList.add('hidden'), 2400);
     }
 
-    // ==================== FALLBACK SVG PER VARIAN ====================
+    // ==================== FALLBACK SVG OTOMATIS PER VARIAN ====================
     function renderSvgFallback(product) {
       const isCoklat = product.group === 'coklat';
       const bg = isCoklat ? '#291912' : '#fef7e6';
@@ -467,7 +473,18 @@
       return (PHOTO_MAP[product.id] || '').trim();
     }
 
-    // ==================== FILTER & RENDER KATALOG ====================
+    // ==================== NAVIGASI TAB & FILTER ====================
+    function switchTab(tabName) {
+      ['catalog', 'history', 'info'].forEach(name => {
+        document.getElementById(`tab-${name}`).classList.toggle('hidden', name !== tabName);
+        const btn = document.getElementById(`nav-${name}`);
+        btn.className = name === tabName
+          ? 'nav-btn py-2 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-extrabold bg-emerald-900 text-amber-300'
+          : 'nav-btn py-2 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold text-emerald-950/75 hover:bg-amber-50';
+      });
+      document.getElementById('catalog-toolbar').classList.toggle('hidden', tabName !== 'catalog');
+    }
+
     function setFilter(filter) {
       state.filter = filter;
       document.querySelectorAll('.filter-chip').forEach(btn => {
@@ -484,13 +501,11 @@
       renderCatalog();
     }
 
+    // ==================== RENDER KATALOG ====================
     function renderCatalog() {
       const grid = document.getElementById('catalog-grid');
       const filtered = PRODUCTS.filter(p => {
-        const matchFilter =
-          state.filter === 'all' ||
-          (state.filter === 'tested' && Boolean(getProductImageSrc(p))) ||
-          p.group === state.filter;
+        const matchFilter = state.filter === 'all' || p.group === state.filter;
         const matchSearch = !state.search || p.name.toLowerCase().includes(state.search);
         return matchFilter && matchSearch;
       });
@@ -508,7 +523,6 @@
         const pricePerKg = PRICE_PER_KG[product.group];
         const minOrderPrice = pricePerKg * 0.5;
         const imgSrc = getProductImageSrc(product);
-        const badgeLabel = imgSrc ? 'Foto GitHub' : 'SVG';
 
         return `
           <article class="bg-white rounded-2xl border border-amber-300/70 overflow-hidden shadow-sm flex flex-col">
@@ -522,9 +536,6 @@
                 product.group === 'coklat' ? 'bg-emerald-950 text-amber-300' : 'bg-amber-400 text-emerald-950'
               }">
                 ${product.group === 'coklat' ? 'Coklat' : 'Kue'}
-              </span>
-              <span class="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded-md text-[9px] font-bold bg-white/90 text-emerald-950 border border-amber-200">
-                ${badgeLabel}
               </span>
             </div>
 
@@ -650,6 +661,42 @@
       }
     }
 
+    // ==================== KIRIM REKAP KE GOOGLE FORM / SPREADSHEET ====================
+    function submitOrderToGoogleForm(orderRecord, itemsSummaryText) {
+      const { formId, entries } = GOOGLE_FORM_CONFIG;
+      if (!formId) return;
+
+      const payload = new URLSearchParams();
+      const mapField = (entryKey, value) => {
+        const entryId = (entries[entryKey] || '').trim();
+        if (entryId) payload.append(entryId, String(value ?? ''));
+      };
+
+      mapField('orderId', orderRecord.id);
+      mapField('date', orderRecord.date);
+      mapField('buyerName', orderRecord.buyerName);
+      mapField('buyerAddress', orderRecord.buyerAddress);
+      mapField('buyerNote', orderRecord.buyerNote || '-');
+      mapField('itemsSummary', itemsSummaryText);
+      mapField('totalKg', formatKg(orderRecord.totalKg));
+      mapField('subtotal', formatRupiah(orderRecord.subtotal));
+
+      if ([...payload.keys()].length === 0) return;
+
+      const endpoint = `https://docs.google.com/forms/d/e/${formId}/formResponse`;
+      if (navigator.sendBeacon) {
+        const blob = new Blob([payload.toString()], { type: 'application/x-www-form-urlencoded;charset=UTF-8' });
+        navigator.sendBeacon(endpoint, blob);
+      } else {
+        fetch(endpoint, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+          body: payload.toString(),
+        }).catch(() => {});
+      }
+    }
+
     // ==================== CHECKOUT WHATSAPP & RIWAYAT ====================
     function checkoutWhatsApp() {
       if (state.cart.length === 0) {
@@ -661,6 +708,13 @@
       if (!buyerName) {
         showToast('Isi nama pembeli terlebih dahulu');
         document.getElementById('buyer-name').focus();
+        return;
+      }
+
+      const buyerAddress = document.getElementById('buyer-address').value.trim();
+      if (!buyerAddress) {
+        showToast('Isi alamat pengiriman terlebih dahulu');
+        document.getElementById('buyer-address').focus();
         return;
       }
 
@@ -680,6 +734,7 @@
         id: 'FK-' + Date.now().toString().slice(-6),
         date: new Date().toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }),
         buyerName,
+        buyerAddress,
         buyerNote,
         items: state.cart.map(e => ({ ...e })),
         totalKg,
@@ -690,9 +745,13 @@
       localStorage.setItem(STORAGE_KEYS.orders, JSON.stringify(state.orders));
       renderHistory();
 
+      submitOrderToGoogleForm(orderRecord, lines.join(' | '));
+
       const message = [
         'Halo *Warung Kue Bu Oci*, saya ingin pesan kue Lebaran:',
+        `ID: *${orderRecord.id}*`,
         `Nama: *${buyerName}*`,
+        `Alamat: ${buyerAddress}`,
         buyerNote ? `Catatan: ${buyerNote}` : null,
         '',
         ...lines,
@@ -703,14 +762,13 @@
         .filter(Boolean)
         .join('\n');
 
-      const waDigits = (state.waNumber || '6281234567890').replace(/\D/g, '');
-      const waUrl = `https://wa.me/${waDigits}?text=${encodeURIComponent(message)}`;
+      const waUrl = `https://wa.me/${WA_TARGET_NUMBER}?text=${encodeURIComponent(message)}`;
 
       state.cart = [];
       persistCart();
       renderCart();
       toggleCart(false);
-      showToast('Pesanan disimpan ke riwayat & membuka WA');
+      showToast('Pesanan direkap & membuka WhatsApp');
 
       window.open(waUrl, '_blank', 'noopener,noreferrer');
     }
@@ -733,10 +791,13 @@
             <span class="text-[10px] font-bold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-full">${formatRupiah(order.subtotal)}</span>
           </div>
           <p class="text-[10px] text-slate-500">${order.date} · Total ${formatKg(order.totalKg)}</p>
+          ${order.buyerAddress ? `<p class="text-[11px] text-slate-700"><strong>Alamat:</strong> ${order.buyerAddress}</p>` : ''}
           <ul class="text-[11px] text-slate-700 space-y-0.5 border-t border-amber-100 pt-1.5">
             ${order.items.map(it => {
               const p = PRODUCTS.find(x => x.id === it.id);
-              return `<li>• ${p?.name || it.id} (${formatKg(it.kg)})</li>`;
+              const name = p ? p.name : it.id;
+              const price = p ? PRICE_PER_KG[p.group] * it.kg : 0;
+              return `<li>• ${name} (${formatKg(it.kg)}) — ${formatRupiah(price)}</li>`;
             }).join('')}
           </ul>
         </div>
@@ -750,54 +811,19 @@
       showToast('Riwayat pesanan dihapus');
     }
 
-    // ==================== NAVIGASI TAB ====================
-    function switchTab(tabName) {
-      document.getElementById('tab-catalog').classList.toggle('hidden', tabName !== 'catalog');
-      document.getElementById('tab-history').classList.toggle('hidden', tabName !== 'history');
-      document.getElementById('tab-info').classList.toggle('hidden', tabName !== 'info');
-      document.getElementById('catalog-toolbar').classList.toggle('hidden', tabName !== 'catalog');
+    document.addEventListener('DOMContentLoaded', () => {
+      const mapsFrame = document.getElementById('google-maps-frame');
+      const mapsFallback = document.getElementById('maps-fallback');
+      if (mapsFrame && mapsFallback) {
+        mapsFrame.addEventListener('error', () => mapsFallback.classList.remove('hidden'));
+        if (!navigator.onLine) mapsFallback.classList.remove('hidden');
+        window.addEventListener('offline', () => mapsFallback.classList.remove('hidden'));
+        window.addEventListener('online', () => mapsFallback.classList.add('hidden'));
+      }
 
-      ['catalog', 'history', 'info'].forEach(t => {
-        const btn = document.getElementById('nav-' + t);
-        btn.className =
-          t === tabName
-            ? 'nav-btn py-2 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-extrabold bg-emerald-900 text-amber-300'
-            : 'nav-btn py-2 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold text-emerald-950/75 hover:bg-amber-50';
-      });
-    }
-
-    // ==================== DETEKSI FALLBACK GOOGLE MAPS ====================
-    function setupMapsFallback() {
-      const frame = document.getElementById('google-maps-frame');
-      const fallback = document.getElementById('maps-fallback');
-      if (!frame || !fallback) return;
-
-      const showFallback = () => {
-        fallback.classList.remove('hidden');
-      };
-
-      const checkConnection = () => {
-        if (!navigator.onLine) {
-          showFallback();
-        }
-      };
-
-      frame.addEventListener('error', showFallback);
-      window.addEventListener('offline', showFallback);
-      window.addEventListener('online', () => {
-        fallback.classList.add('hidden');
-        frame.src = frame.src;
-      });
-
-      checkConnection();
-    }
-
-    // ==================== INISIALISASI ====================
-    window.addEventListener('DOMContentLoaded', () => {
       renderCatalog();
       renderCart();
       renderHistory();
-      setupMapsFallback();
     });
   </script>
 </body>
